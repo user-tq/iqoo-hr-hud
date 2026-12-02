@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">心率 HUD</string>
+
+    <string name="app_title">心率 HUD</string>
+    <string name="app_subtitle">iQOO WATCH GT · 蓝牙心率广播</string>
+
+    <string name="live_title">实时心率</string>
+    <string name="unit_bpm">BPM</string>
+    <string name="hr_placeholder">--</string>
+    <string name="status_disconnected">未连接</string>
+    <string name="status_connecting">连接中…</string>
+    <string name="status_connected">已连接 · 实时记录中</string>
+    <string name="status_recording">记录中</string>
+    <string name="device_none">未选择设备</string>
+    <string name="disconnect">断开</string>
+    <string name="overlay_open">打开悬浮窗</string>
+    <string name="overlay_close">关闭悬浮窗</string>
+
+    <string name="devices_title">附近设备</string>
+    <string name="scan">扫描设备</string>
+    <string name="scan_stop">停止扫描</string>
+    <string name="show_all">显示全部蓝牙设备（不过滤心率服务）</string>
+    <string name="devices_empty">点击“扫描设备”开始搜索。请先在手表上开启户外骑行 / 自由训练模式，心率会自动外发广播。</string>
+    <string name="devices_searching">正在搜索附近设备…请保持手表屏幕常亮并处于运动模式。</string>
+    <string name="badge_hr">心率</string>
+
+    <string name="chart_title">心率曲线</string>
+    <string name="range_5m">5分钟</string>
+    <string name="range_30m">30分钟</string>
+    <string name="range_1h">1小时</string>
+    <string name="range_today">今天</string>
+    <string name="stats_empty">最低 — · 最高 — · 平均 —</string>
+    <string name="stats_format">最低 %1$d · 最高 %2$d · 平均 %3$d</string>
+    <string name="chart_empty">暂无数据</string>
+    <string name="device_rssi">%1$d dBm</string>
+    <string name="chevron">›</string>
+
+    <string name="hint">使用提示：手表开启运动模式后，本应用搜索到设备（带“心率”标记）并点击连接即可。悬浮窗可在其他应用上方显示数字；心率数据会自动保存最近 7 天并绘制曲线。</string>
+
+    <string name="permission_ok">蓝牙权限已授权</string>
+    <string name="permission_missing">蓝牙权限未授权，点击扫描时授权</string>
+    <string name="overlay_ok">悬浮窗权限已开启</string>
+    <string name="overlay_missing">悬浮窗权限未开启</string>
+    <string name="permission_line_ok">%1$s · %2$s</string>
+    <string name="permission_line_bad">%1$s · %2$s（将引导授权）</string>
+
+    <string name="notif_channel_name">心率悬浮窗</string>
+    <string name="notif_title">心率悬浮窗运行中</string>
+    <string name="notif_text">实时显示手表心率</string>
+    <string name="notif_stop">关闭悬浮窗</string>
+
+    <string name="toast_bt_unsupported">此设备不支持蓝牙</string>
+    <string name="toast_bt_off">请先开启蓝牙</string>
+    <string name="toast_need_bt_permission">需要蓝牙权限才能扫描心率设备</string>
+    <string name="toast_overlay_permission">请先允许“显示在其他应用上层”权限</string>
+</resources>
