@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -52,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     private val permissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
             updatePermissionText()
+            refreshBondedDevices()
             if (hasBtPermissions()) {
                 startScanIfPossible()
             } else {
@@ -61,6 +63,7 @@ class MainActivity : AppCompatActivity() {
 
     private val enableBtLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            refreshBondedDevices()
             startScanIfPossible()
         }
 
@@ -74,12 +77,9 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnScan.setOnClickListener { onScanClicked() }
         binding.switchAll.setOnCheckedChangeListener { _, isChecked ->
-            if (BleManager.scanning.value) {
-                BleManager.startScan(isChecked)
-            } else {
-                BleManager.stopScan()
-            }
+            BleManager.setHeartOnlyFilter(isChecked)
         }
+        binding.btnBtSettings.setOnClickListener { openBluetoothSettings() }
         binding.btnDisconnect.setOnClickListener { BleManager.disconnect() }
         binding.btnOverlay.setOnClickListener { onOverlayClicked() }
 
@@ -97,6 +97,7 @@ class MainActivity : AppCompatActivity() {
         observeBleState()
         observeScanning()
         observeDevices()
+        observeFoundCount()
         observeOverlay()
         updatePermissionText()
         updateDeviceList(emptyList())
@@ -116,10 +117,16 @@ class MainActivity : AppCompatActivity() {
                 BleManager.scanning.collect { scanning ->
                     binding.btnScan.text =
                         getString(if (scanning) R.string.scan_stop else R.string.scan)
-                    binding.tvDevicesEmpty.text = getString(
-                        if (scanning) R.string.devices_searching else R.string.devices_empty
-                    )
+                    updateScanEmptyState()
                 }
+            }
+        }
+    }
+
+    private fun observeFoundCount() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                BleManager.foundCount.collect { updateScanEmptyState() }
             }
         }
     }
@@ -172,7 +179,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateDeviceList(devices: List<HrDevice>) {
         binding.deviceContainer.removeAllViews()
-        binding.tvDevicesEmpty.visibility = if (devices.isEmpty()) View.VISIBLE else View.GONE
         val inflater = LayoutInflater.from(this)
         devices.forEach { device ->
             val item = ItemDeviceBinding.inflate(inflater, binding.deviceContainer, false)
@@ -184,6 +190,43 @@ class MainActivity : AppCompatActivity() {
                 BleManager.connect(device.address, device.name)
             }
             binding.deviceContainer.addView(item.root)
+        }
+        updateScanEmptyState()
+    }
+
+    private fun updateScanEmptyState() {
+        val total = BleManager.foundCount.value
+        binding.tvScanSummary.visibility = if (total > 0) View.VISIBLE else View.GONE
+        binding.tvScanSummary.text = getString(R.string.scan_summary, total)
+        if (binding.deviceContainer.childCount > 0) {
+            binding.tvDevicesEmpty.visibility = View.GONE
+            return
+        }
+        binding.tvDevicesEmpty.visibility = View.VISIBLE
+        binding.tvDevicesEmpty.text = when {
+            binding.switchAll.isChecked && total > 0 ->
+                getString(R.string.devices_no_hr_match, total)
+            BleManager.scanning.value -> getString(R.string.devices_searching)
+            else -> getString(R.string.devices_empty)
+        }
+    }
+
+    private fun refreshBondedDevices() {
+        val devices = BleManager.bondedDevices()
+        binding.bondedContainer.removeAllViews()
+        binding.tvBondedTitle.visibility = if (devices.isEmpty()) View.GONE else View.VISIBLE
+        binding.bondedContainer.visibility = binding.tvBondedTitle.visibility
+        val inflater = LayoutInflater.from(this)
+        devices.forEach { device ->
+            val item = ItemDeviceBinding.inflate(inflater, binding.bondedContainer, false)
+            item.tvName.text = device.name
+            item.tvAddress.text = device.address
+            item.tvRssi.text = getString(R.string.bonded)
+            item.tvBadge.visibility = View.GONE
+            item.root.setOnClickListener {
+                BleManager.connect(device.address, device.name)
+            }
+            binding.bondedContainer.addView(item.root)
         }
     }
 
@@ -206,15 +249,21 @@ class MainActivity : AppCompatActivity() {
             enableBtLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
             return
         }
-        BleManager.startScan(binding.switchAll.isChecked)
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R && !locationServicesEnabled()) {
+            toast(getString(R.string.toast_location_off))
+            runCatching { startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+            return
+        }
+        BleManager.startScan()
     }
 
     private fun startScanIfPossible() {
         if (!hasBtPermissions()) return
         val adapter = bluetoothAdapter() ?: return
         if (!adapter.isEnabled) return
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.R && !locationServicesEnabled()) return
         if (BleManager.state.value.connection != ConnectionState.DISCONNECTED) return
-        BleManager.startScan(binding.switchAll.isChecked)
+        BleManager.startScan()
     }
 
     private fun onOverlayClicked() {
@@ -244,6 +293,7 @@ class MainActivity : AppCompatActivity() {
             pendingOverlayStart = false
         }
         updatePermissionText()
+        refreshBondedDevices()
     }
 
     override fun onStart() {
@@ -346,6 +396,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun bluetoothAdapter(): BluetoothAdapter? =
         (getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+
+    private fun openBluetoothSettings() {
+        runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
+            .onFailure { runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) } }
+    }
+
+    private fun locationServicesEnabled(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            (getSystemService(Context.LOCATION_SERVICE) as? LocationManager)?.isLocationEnabled == true
+        } else {
+            Settings.Secure.getInt(
+                contentResolver,
+                Settings.Secure.LOCATION_MODE,
+                Settings.Secure.LOCATION_MODE_OFF
+            ) != Settings.Secure.LOCATION_MODE_OFF
+        }
 
     private fun toast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()

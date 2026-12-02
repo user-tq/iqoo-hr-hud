@@ -20,9 +20,14 @@
     <string name="devices_title">附近设备</string>
     <string name="scan">扫描设备</string>
     <string name="scan_stop">停止扫描</string>
-    <string name="show_all">显示全部蓝牙设备（不过滤心率服务）</string>
-    <string name="devices_empty">点击“扫描设备”开始搜索。请先在手表上开启户外骑行 / 自由训练模式，心率会自动外发广播。</string>
-    <string name="devices_searching">正在搜索附近设备…请保持手表屏幕常亮并处于运动模式。</string>
+    <string name="show_all">仅显示带心率服务的设备（0x180D）</string>
+    <string name="devices_empty">未发现设备。请确认：1）手表已开启户外骑行 / 自由训练（或“心率广播”）；2）手表没有连在 vivo 健康或手机系统蓝牙上——BLE 心率广播同一时间通常只能被一个中心连接，可先去系统蓝牙取消连接；3）必要时开启系统定位服务后重新扫描。</string>
+    <string name="devices_searching">正在搜索附近设备…若手表已连接手机，请先在系统蓝牙中取消连接。</string>
+    <string name="devices_no_hr_match">已发现 %1$d 台蓝牙设备，但都没有在广播中声明心率服务。关闭上方开关即可查看并尝试连接全部设备。</string>
+    <string name="scan_summary">已发现 %1$d 台蓝牙设备</string>
+    <string name="bonded_devices">已配对设备</string>
+    <string name="bonded">已配对</string>
+    <string name="bt_settings">手表已连接手机？去系统蓝牙断开 ›</string>
     <string name="badge_hr">心率</string>
 
     <string name="chart_title">心率曲线</string>
@@ -36,7 +41,7 @@
     <string name="device_rssi">%1$d dBm</string>
     <string name="chevron">›</string>
 
-    <string name="hint">使用提示：手表开启运动模式后，本应用搜索到设备（带“心率”标记）并点击连接即可。悬浮窗可在其他应用上方显示数字；心率数据会自动保存最近 7 天并绘制曲线。</string>
+    <string name="hint">使用提示：手表开启运动模式后，本应用搜索到设备并点击连接即可。若手表已连接 vivo 健康或手机系统蓝牙，请先取消连接，否则手表可能停止广播或拒绝第二个连接。悬浮窗可在其他应用上方显示数字；心率数据会自动保存最近 7 天并绘制曲线。</string>
 
     <string name="permission_ok">蓝牙权限已授权</string>
     <string name="permission_missing">蓝牙权限未授权，点击扫描时授权</string>
@@ -54,4 +59,5 @@
     <string name="toast_bt_off">请先开启蓝牙</string>
     <string name="toast_need_bt_permission">需要蓝牙权限才能扫描心率设备</string>
     <string name="toast_overlay_permission">请先允许“显示在其他应用上层”权限</string>
+    <string name="toast_location_off">请先开启系统定位服务（部分机型扫描蓝牙需要）</string>
 </resources>
